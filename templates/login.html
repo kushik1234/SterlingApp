@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Sign In — Sterling Portal{% endblock %}
+
+{% block content %}
+<!--
+  login.html
+  ==========
+  Simple credential form. The POST goes to /login where Flask validates
+  against the SQLite clients table. No JavaScript needed here — plain
+  HTML form with server-side handling is the right tool for login.
+-->
+<div class="login-wrap">
+
+  <div class="login-card">
+    <div class="login-header">
+      <span class="login-logo">S</span>
+      <h1>Client Portal</h1>
+      <p class="login-sub">Sterling Manufacturing — Partner Access</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('login') }}" class="login-form" novalidate>
+
+      {% if error %}
+      <div class="alert alert-danger" role="alert">
+        {{ error }}
+      </div>
+      {% endif %}
+
+      <div class="field-group">
+        <label for="email">Email address</label>
+        <input type="email" id="email" name="email"
+               placeholder="you@company.com"
+               autocomplete="email"
+               required>
+      </div>
+
+      <div class="field-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password"
+               placeholder="••••••••"
+               autocomplete="current-password"
+               required>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">
+        Sign in
+      </button>
+
+    </form>
+
+    <!-- Demo credentials panel — remove in a real deployment -->
+    <details class="demo-hint">
+      <summary>Demo accounts</summary>
+      <table class="demo-table">
+        <tr><td>sarah@staples.ca</td><td>staples123</td></tr>
+        <tr><td>marc@grandandtoy.ca</td><td>gt2024</td></tr>
+        <tr><td>ayasha@hamster.ca</td><td>hamster99</td></tr>
+      </table>
+    </details>
+
+  </div>
+</div>
+{% endblock %}

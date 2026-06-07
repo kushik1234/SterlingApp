@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Catalogue — Sterling Portal{% endblock %}
+
+{% block content %}
+<!--
+  catalogue.html — Product Catalogue + Cart
+  ==========================================
+  The cart is managed entirely in vanilla JS (no React, no Vue).
+  State lives in a plain JS object; the UI is updated by direct DOM
+  manipulation. This mirrors the pattern Sterling uses for their
+  "clean, functional, no frameworks, vanilla JS" ordering portals.
+
+  When the client clicks "Place Order", the cart is sent to the Flask
+  API endpoint /api/place-order as a JSON POST.
+-->
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Product Catalogue</h1>
+    <p class="page-sub">Select items and quantities, then place your order</p>
+  </div>
+</div>
+
+<div class="catalogue-layout">
+
+  <!-- ── Left: Product Grid ──────────────────────────────────────── -->
+  <div class="catalogue-main">
+
+    <!-- Category filter buttons -->
+    <div class="filter-bar">
+      <a href="{{ url_for('catalogue') }}"
+         class="filter-btn {% if not active_category %}active{% endif %}">
+        All
+      </a>
+      {% for cat in categories %}
+      <a href="{{ url_for('catalogue', category=cat['category']) }}"
+         class="filter-btn {% if active_category == cat['category'] %}active{% endif %}">
+        {{ cat['category'] }}
+      </a>
+      {% endfor %}
+    </div>
+
+    <!-- Product cards -->
+    <div class="product-grid">
+      {% for p in products %}
+      <div class="product-card" data-id="{{ p['id'] }}">
+
+        <div class="product-cat-tag">{{ p['category'] }}</div>
+        <div class="product-sku">{{ p['sku'] }}</div>
+        <h3 class="product-name">{{ p['name'] }}</h3>
+
+        {% if p['description'] %}
+        <p class="product-desc">{{ p['description'] }}</p>
+        {% endif %}
+
+        <div class="product-footer">
+          <div class="product-price">${{ "%.2f"|format(p['unit_price']) }}</div>
+          <div class="product-stock
+            {% if p['stock_qty'] < 50 %}stock-low{% endif %}">
+            {{ p['stock_qty'] }} in stock
+          </div>
+        </div>
+
+        <!-- Qty input + add button — wired up in catalogue.js -->
+        <div class="product-actions">
+          <input type="number"
+                 id="qty-{{ p['id'] }}"
+                 class="qty-input"
+                 value="1" min="1" max="{{ p['stock_qty'] }}"
+                 aria-label="Quantity for {{ p['name'] }}">
+          <button class="btn btn-add"
+                  onclick="Cart.addItem({{ p['id'] }}, '{{ p['name']|replace("'", "\\'") }}', {{ p['unit_price'] }})">
+            Add to order
+          </button>
+        </div>
+
+      </div>
+      {% endfor %}
+    </div>
+
+  </div><!-- /catalogue-main -->
+
+  <!-- ── Right: Order Cart ───────────────────────────────────────── -->
+  <aside class="cart-panel" id="cart-panel">
+    <div class="cart-header">
+      <h2 class="cart-title">Your Order</h2>
+      <span class="cart-count" id="cart-count">0 items</span>
+    </div>
+
+    <div id="cart-items" class="cart-items">
+      <p class="cart-empty">Your order is empty.<br>Add products from the catalogue.</p>
+    </div>
+
+    <div class="cart-footer" id="cart-footer" style="display:none">
+
+      <div class="cart-total-row">
+        <span>Subtotal</span>
+        <span class="cart-total-value" id="cart-total">$0.00</span>
+      </div>
+
+      <div class="field-group mt-3">
+        <label for="order-notes">Delivery notes (optional)</label>
+        <textarea id="order-notes" rows="2"
+                  placeholder="e.g. Attention: Loading dock B"></textarea>
+      </div>
+
+      <button id="place-order-btn"
+              class="btn btn-primary btn-block mt-3"
+              onclick="Cart.placeOrder()">
+        Place Order
+      </button>
+
+      <button class="btn btn-ghost btn-block mt-2"
+              onclick="Cart.clear()">
+        Clear cart
+      </button>
+
+    </div>
+  </aside>
+
+</div><!-- /catalogue-layout -->
+
+<!-- Order success modal -->
+<div id="order-modal" class="modal-overlay" style="display:none" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-icon">✓</div>
+    <h2>Order Placed</h2>
+    <p id="modal-message">Your order has been received.</p>
+    <a id="modal-link" href="{{ url_for('portal') }}" class="btn btn-primary mt-4">
+      View Dashboard
+    </a>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/catalogue.js') }}"></script>
+{% endblock %}

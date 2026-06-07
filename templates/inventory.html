@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Inventory — Sterling{% endblock %}
+
+{% block content %}
+<!--
+  inventory.html — Internal Stock Dashboard
+  ==========================================
+  This is not client-facing. It shows staff the current product
+  inventory with low-stock warnings. In Odoo terms, this is similar
+  to the stock.quant view in the Inventory module.
+-->
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Inventory</h1>
+    <p class="page-sub">Internal stock levels — not visible to clients</p>
+  </div>
+</div>
+
+<!-- Low stock alert banner -->
+{% set low_count = inventory | selectattr('low_stock', 'equalto', 1) | list | length %}
+{% if low_count > 0 %}
+<div class="alert alert-warning mb-4">
+  <strong>{{ low_count }} product{{ 's' if low_count != 1 }} below reorder threshold</strong>
+  (&lt; 100 units). Consider restocking.
+</div>
+{% endif %}
+
+<section class="card">
+  <div class="card-header">
+    <h2 class="card-title">Stock Levels</h2>
+    <span class="card-meta">{{ inventory | length }} products</span>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Product</th>
+          <th>Category</th>
+          <th class="text-right">Unit Price</th>
+          <th class="text-right">On Hand</th>
+          <th class="text-right">Units Ordered</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in inventory %}
+        <tr class="{% if item['low_stock'] %}row-warning{% endif %}">
+          <td class="mono text-muted">{{ item['sku'] }}</td>
+          <td>{{ item['name'] }}</td>
+          <td>{{ item['category'] }}</td>
+          <td class="text-right mono">${{ "%.2f"|format(item['unit_price']) }}</td>
+          <td class="text-right mono">{{ item['stock_qty'] }}</td>
+          <td class="text-right mono">{{ item['units_ordered'] }}</td>
+          <td>
+            {% if item['low_stock'] %}
+            <span class="status-badge status-warning">Low stock</span>
+            {% else %}
+            <span class="status-badge status-delivered">OK</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% endblock %}

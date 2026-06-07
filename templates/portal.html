@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Sterling Portal{% endblock %}
+
+{% block content %}
+<!--
+  portal.html — Client Dashboard
+  ================================
+  Shows summary KPI cards and the client's order history table.
+  The data is prepared in Python (app.py /portal route) using SQL JOINs
+  and GROUP BY — we're not fetching all rows and summing in Python.
+-->
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-sub">Welcome back, {{ session.get('client_name') }}</p>
+  </div>
+  <a href="{{ url_for('catalogue') }}" class="btn btn-primary">
+    + New Order
+  </a>
+</div>
+
+<!-- ── KPI Summary Cards ──────────────────────────────────────────── -->
+<div class="kpi-grid">
+
+  <div class="kpi-card">
+    <span class="kpi-label">Total Orders</span>
+    <span class="kpi-value">{{ stats['total_orders'] or 0 }}</span>
+  </div>
+
+  <div class="kpi-card">
+    <span class="kpi-label">Active Orders</span>
+    <span class="kpi-value kpi-accent">{{ stats['active_orders'] or 0 }}</span>
+  </div>
+
+  <div class="kpi-card">
+    <span class="kpi-label">Lifetime Spend</span>
+    <span class="kpi-value">
+      ${{ "%.2f"|format(stats['lifetime_spend'] or 0) }}
+    </span>
+  </div>
+
+</div>
+
+<!-- ── Order History Table ────────────────────────────────────────── -->
+<section class="card mt-6">
+  <div class="card-header">
+    <h2 class="card-title">Order History</h2>
+  </div>
+
+  {% if orders %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Order #</th>
+          <th>Date</th>
+          <th>Items</th>
+          <th>Value</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+        <tr>
+          <td class="mono">#{{ "%04d"|format(order['id']) }}</td>
+          <td>{{ order['created_at'][:10] }}</td>
+          <td>{{ order['item_count'] }} line{{ 's' if order['item_count'] != 1 }}</td>
+          <td class="mono">${{ "%.2f"|format(order['total_value'] or 0) }}</td>
+          <td>
+            <span class="status-badge status-{{ order['status'] }}">
+              {{ order['status'].capitalize() }}
+            </span>
+          </td>
+          <td>
+            <a href="{{ url_for('order_detail', order_id=order['id']) }}"
+               class="link-action">View →</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% else %}
+  <div class="empty-state">
+    <p>No orders yet.</p>
+    <a href="{{ url_for('catalogue') }}" class="btn btn-primary mt-3">
+      Browse catalogue
+    </a>
+  </div>
+  {% endif %}
+
+</section>
+{% endblock %}

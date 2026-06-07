@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ "%04d"|format(order['id']) }} — Sterling Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <a href="{{ url_for('portal') }}" class="breadcrumb">← Dashboard</a>
+    <h1 class="page-title">Order #{{ "%04d"|format(order['id']) }}</h1>
+    <p class="page-sub">Placed {{ order['created_at'][:10] }}</p>
+  </div>
+  <span class="status-badge status-{{ order['status'] }} status-lg">
+    {{ order['status'].capitalize() }}
+  </span>
+</div>
+
+{% if order['notes'] %}
+<div class="alert alert-info mb-4">
+  <strong>Note:</strong> {{ order['notes'] }}
+</div>
+{% endif %}
+
+<section class="card">
+  <div class="card-header">
+    <h2 class="card-title">Line Items</h2>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Product</th>
+          <th class="text-right">Qty</th>
+          <th class="text-right">Unit Price</th>
+          <th class="text-right">Line Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td class="mono text-muted">{{ item['sku'] }}</td>
+          <td>{{ item['product_name'] }}</td>
+          <td class="text-right mono">{{ item['quantity'] }}</td>
+          <td class="text-right mono">${{ "%.2f"|format(item['unit_price']) }}</td>
+          <td class="text-right mono">${{ "%.2f"|format(item['line_total']) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr class="total-row">
+          <td colspan="4" class="text-right">Order Total</td>
+          <td class="text-right mono">${{ "%.2f"|format(order_total) }}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+{% endblock %}
